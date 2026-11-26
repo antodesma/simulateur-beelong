@@ -4746,6 +4746,7 @@ const ICONES_VEILLE = {
   niches: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.5 10 6l4.5 2-4.5 2-2 4.5-2-4.5L1.5 8 6 6Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>',
   pld2027: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3" y="2" width="10" height="12" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M5.5 5h5M5.5 7.5h5M5.5 10h3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/><path d="M11 12.5 13 14.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="12.3" cy="11.3" r="1.6" stroke="currentColor" stroke-width="1.1"/></svg>',
   partenaires: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="4.5" cy="4.5" r="2" stroke="currentColor" stroke-width="1.2"/><circle cx="11.5" cy="4.5" r="2" stroke="currentColor" stroke-width="1.2"/><circle cx="8" cy="11.5" r="2" stroke="currentColor" stroke-width="1.2"/><path d="M5.8 5.9 7 9.9M10.2 5.9 9 9.9" stroke="currentColor" stroke-width="1.1"/></svg>',
+  impact: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 14C8 14 3 10.8 3 6.8 3 4.6 4.7 3 6.6 3 7.5 3 8 3.6 8 3.6S8.5 3 9.4 3C11.3 3 13 4.6 13 6.8 13 10.8 8 14 8 14Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M6 7.5 7.3 9 10 6" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 };
 
 // Icônes des 10 modules de simulation - même langage graphique que la Note Grand
@@ -4769,9 +4770,9 @@ const VEILLE_SECTIONS = [
     id: "marches", icone: ICONES_VEILLE.marches, accent: "var(--salaire)",
     titre: "Marchés financiers & taux", axe: "Investissement",
     items: [
-      { libelle: "CAC 40 : une semaine en nette hausse", valeur: "8 139 points à la clôture du vendredi 6 novembre 2026 (+2,13 % sur la semaine)", date: "6 novembre 2026", source: "Boursedirect - bilan hebdomadaire (source agrégatrice, cohérente avec la clôture de la semaine précédente à 7 969 points)", url: "https://www.boursedirect.fr/fr/actualites/categorie/point-hebdo/bilan-hebdo-le-cac40-resiste-aux-craintes-sur-l-ia-boursier-a1b8179bd83f5084599e41b09d53360f0704cdd4", lecture: "Le rebond s'inscrit dans la continuité du soulagement post-midterms américaines : l'incertitude électorale levée, les indices ont accéléré dès le 4 novembre, portés par les banques - les valeurs liées à l'intelligence artificielle marquent elles une pause après plusieurs mois de hausse continue. De quoi rassurer un client inquiet pour ses lignes actions, <strong>sans ériger une semaine positive en tendance de fond</strong>.", fiable: true },
+      { libelle: "CAC 40 : une deuxième semaine de hausse d'affilée", valeur: "8 369 points à la clôture du vendredi 13 novembre 2026 (+2,8 % sur la semaine, en hausse chaque séance)", date: "13 novembre 2026", source: "Boursedirect - bilan hebdomadaire", url: "https://www.boursedirect.fr/fr/actualites/categorie/marche-francais/cloture-paris-une-semaine-sans-faute-pour-le-cac-40-boursier-f2e11af32662d06d51d8908e39559fe874239f3b", lecture: "TotalEnergies a mené l'indice, porté par un baril au-dessus de 96 $ ; le luxe a pesé, Kering souffrant dans le sillage de résultats Richemont mal accueillis à Zurich. Une semaine propre, <strong>sans qu'il faille y voir une tendance de fond</strong>.", fiable: true },
       { libelle: "OAT France 10 ans : la prime de risque reste élevée", valeur: "4,93 % (Bund allemand 3,34 %, écart d'environ 159 points de base)", date: "30 octobre 2026", source: "culture-financiere.com - récapitulatif macro hebdomadaire", lecture: "Cet écart avec le Bund allemand explique en bonne partie pourquoi les fonds datés et produits structurés lancés cet automne affichent des taux garantis plus généreux qu'il y a un an : <strong>le marché fait simplement payer plus cher la dette française</strong>.", fiable: true },
-      { libelle: "BCE : la succession de Christine Lagarde s'accélère", valeur: "Lagarde quittera la présidence par anticipation ; les ministres des Finances de la zone euro examinaient les candidatures le 9 novembre 2026, Klaas Knot et Pablo Hernández de Cos étant cités comme favoris", date: "3 novembre 2026 (réunion du 9 novembre encore sans résultat confirmé à ce jour)", source: "Dépêche d'agence (DH.be)", url: "https://www.dhnet.be/dernieres-depeches/2026/11/03/la-course-pour-remplacer-lagarde-a-la-tete-de-la-bce-est-lancee-QCZEHSNSANAILHIJYZJX7IN7CQ/", lecture: "Un changement à la tête de la BCE redistribue toujours un peu les anticipations de marché sur les taux de la zone euro - <strong>un dossier à suivre avant qu'il infuse les discussions de 2027</strong>, sans en faire un sujet d'alerte pour un client aujourd'hui.", fiable: true },
+      { libelle: "BCE : le départ de Christine Lagarde est désormais officiel", valeur: "Lagarde quittera ses fonctions le 7 février 2027 (annonce officielle du 29 octobre 2026) ; aucun successeur n'est encore nommé, Paris et Berlin s'activant mi-novembre pour peser sur le choix du Conseil européen", date: "29 octobre 2026 (date de départ) - 13 novembre 2026 (dernières tractations connues)", source: "Banque de France (communiqué officiel) ; dépêches d'agence (DH.be)", url: "https://www.banque-france.fr/en/press-release/ecb-president-lagarde-step-down-7-february-2027", lecture: "Un changement à la tête de la BCE redistribue toujours un peu les anticipations de marché sur les taux de la zone euro - <strong>un dossier à suivre avant qu'il infuse les discussions de 2027</strong>, sans en faire un sujet d'alerte pour un client aujourd'hui.", fiable: true },
       { libelle: "Fed : un changement de présidence à ne pas manquer", valeur: "La Fed est présidée par Kevin Warsh depuis le 13 mai 2026 (confirmé par le Sénat américain), Jerome Powell restant gouverneur votant ; la décision de statu quo du 28 octobre (taux à 3,75-4,00 %, deux dissidents) s'est donc tenue sous la présidence Warsh", date: "13 mai 2026 (prise de fonction) - 28 octobre 2026 (dernière décision)", source: "Multiples sources concordantes (presse américaine)", lecture: "La Fed a changé de visage en 2026 sans que cela ait beaucoup transpiré hors des cercles spécialisés - <strong>utile à savoir avant d'évoquer la politique monétaire américaine</strong> avec un client exposé au dollar ou aux marchés US.", fiable: true },
     ],
   },
@@ -4800,6 +4801,13 @@ const VEILLE_SECTIONS = [
     ],
   },
   {
+    id: "impact", icone: ICONES_VEILLE.impact, accent: "var(--demembrement)",
+    titre: "Investissement à impact & finance durable", axe: "Investissement",
+    items: [
+      { libelle: "Encours de l'investissement responsable en France", valeur: "2 971 Md€ (+4,8 % sur un an) - dont 2 850 Md€ classés Article 8 SFDR et 121 Md€ Article 9 (+10,5 % sur un an)", date: "données 2025, publiées en 2026", source: "AFG - Panorama de l'investissement responsable", url: "https://www.afg.asso.fr/app/uploads/2026/04/AFG_Panorama_Investissement-Responsable_2025.pdf", lecture: "Encore minoritaire mais en accélération, porté surtout par les investisseurs institutionnels (73 % des encours) - <strong>un repère utile face à un client qui doute de la taille réelle du marché à impact</strong>, un sujet central pour une maison engagée comme société à mission.", fiable: true },
+    ],
+  },
+  {
     id: "assurance_vie", icone: ICONES_VEILLE.assurance_vie, accent: "var(--dividende)",
     titre: "Assurance-vie & épargne", axe: "Investissement",
     items: [
@@ -4810,7 +4818,7 @@ const VEILLE_SECTIONS = [
     id: "pld2027", icone: ICONES_VEILLE.pld2027, accent: "var(--alerte)",
     titre: "Projet de loi de finances 2027 - fiscalité patrimoniale (rien n'est encore voté)", axe: "Ingénierie patrimoniale",
     items: [
-      { libelle: "Calendrier parlementaire", valeur: "Volet recettes rejeté par l'Assemblée nationale le 4 novembre 2026 ; le Sénat examine le texte initial du gouvernement à partir du 20 novembre", date: "4 novembre 2026", source: "Toutsurmesfinances", url: "https://www.toutsurmesfinances.com/actualites/?p=2840", lecture: "Le rejet du volet recettes par l'Assemblée renvoie l'essentiel des arbitrages au Sénat à partir du 20 novembre : <strong>un dossier à suivre de près avant tout rendez-vous transmission</strong>, en gardant à l'esprit que le texte final différera probablement de cette version initiale.", fiable: true },
+      { libelle: "Calendrier parlementaire", valeur: "Volet recettes rejeté par l'Assemblée nationale le 4 novembre 2026 (458 voix contre 0, tous les amendements adoptés depuis mi-octobre tombant avec le texte) ; le Sénat examine depuis le texte initial du gouvernement, y compris la taxe de 2 % sur la trésorerie des holdings patrimoniales réintroduite en discussion", date: "4 novembre 2026 (rejet) - examen sénatorial en cours", source: "Toutsurmesfinances ; Public Sénat", url: "https://www.toutsurmesfinances.com/actualites/?p=2840", lecture: "Le rejet du volet recettes par l'Assemblée renvoie l'essentiel des arbitrages au Sénat : <strong>un dossier à suivre de près avant tout rendez-vous transmission</strong>, en gardant à l'esprit que le texte final différera probablement de cette version initiale.", fiable: true },
     ],
   },
   {
@@ -4880,7 +4888,7 @@ panelNote.innerHTML = `
   <div class="card">
     <h2>Repères du moment</h2>
     <div class="sub">Ce qui bouge sur les marchés, dans le secteur de la gestion d'actifs et dans la fiscalité patrimoniale - de quoi garder un coup d'avance, <strong>sans jamais remplacer votre propre analyse</strong>. Une sélection resserrée, <strong>passée au crible à la main</strong> chaque semaine.</div>
-    <div class="maj-tag"><strong>Dernière vérification : 10 novembre 2026</strong> · prochaine avant le 17 novembre 2026</div>
+    <div class="maj-tag"><strong>Dernière vérification : 26 novembre 2026</strong> · prochaine avant le 3 décembre 2026</div>
     <div class="veille-layout">
     <nav class="veille-nav">
       <div class="veille-nav-cap">Sommaire</div>

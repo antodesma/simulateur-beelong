@@ -22,7 +22,7 @@ macro générique.
 from dataclasses import dataclass, field
 
 
-DATE_MISE_A_JOUR = "21 octobre 2026"
+DATE_MISE_A_JOUR = "26 novembre 2026"
 
 
 @dataclass
@@ -53,13 +53,13 @@ SECTION_MARCHES = SectionVeille(
     indicateurs=[
         Indicateur(
             libelle="CAC 40",
-            valeur="7 876,70 points (+0,49 % sur la séance)",
-            date_donnee="21 octobre 2026",
-            source="TradingEconomics (cotation CFD, à recouper avec une source officielle avant diffusion)",
-            commentaire="Niveau proche des plus hauts historiques de l'indice.",
+            valeur="8 369 points à la clôture du 13 novembre 2026 (+2,8 % sur la semaine, en hausse chaque séance)",
+            date_donnee="13 novembre 2026",
+            source="Boursedirect - bilan hebdomadaire",
+            commentaire="TotalEnergies en tête (pétrole au-dessus de 96 $), luxe en retrait (Kering) après des résultats Richemont mal accueillis.",
             lecture=(
                 "Sert à répondre calmement à un client qui s'inquiète ou s'enthousiasme sur ses lignes "
-                "actions ; la proximité des plus hauts n'est ni un signal d'achat ni un signal de vente en soi."
+                "actions ; une semaine positive n'est ni un signal d'achat ni un signal de vente en soi."
             ),
             fiable=False,
         ),
@@ -80,9 +80,9 @@ SECTION_MARCHES = SectionVeille(
         ),
         Indicateur(
             libelle="Taux de dépôt BCE",
-            valeur="2,50 %",
-            date_donnee="décision du 10 septembre 2026, effective au 16 septembre 2026",
-            source="Banque de France (Taux_directeurs.pdf) ; relayé par la presse spécialisée crédit",
+            valeur="2,50 % (statu quo confirmé)",
+            date_donnee="décision du 10 septembre 2026 (effective au 16 septembre), confirmée par le statu quo du 29 octobre 2026 ; prochaine réunion mi-décembre 2026",
+            source="Banque de France ; BCE (communiqué du 29 octobre 2026)",
             lecture="Point de repère pour toute discussion sur le coût du crédit (immobilier, avance sur titres) avec un client.",
         ),
         Indicateur(
@@ -160,6 +160,30 @@ SECTION_NON_COTE = SectionVeille(
         "Étude annuelle (millésime 2025, publiée juillet 2025) : prochaine édition attendue mi-2026, "
         "à vérifier avant toute réutilisation après cette date."
     ),
+)
+
+# --- 4bis. Investissement à impact & finance durable ---------------------
+# Ajouté pour refléter le vrai positionnement de Beelong Family Office :
+# société à mission, filtre d'impact positif appliqué aux allocations - un
+# axe absent de la note tant qu'elle ne couvrait que des classes d'actifs
+# "classiques". Donnée de marché publique, pas une allocation Beelong.
+SECTION_IMPACT = SectionVeille(
+    titre="Investissement à impact & finance durable",
+    axe_beelong="Investissement",
+    indicateurs=[
+        Indicateur(
+            libelle="Encours de l'investissement responsable en France",
+            valeur="2 971 Md€ (+4,8 % sur un an) - dont 2 850 Md€ Article 8 SFDR et 121 Md€ Article 9 (+10,5 % sur un an)",
+            date_donnee="données 2025, publiées en 2026",
+            source="AFG - Panorama de l'investissement responsable 2025",
+            commentaire="73 % des encours proviennent d'investisseurs institutionnels, 27 % de clientèle privée.",
+            lecture=(
+                "Repère utile face à un client qui doute de la taille réelle du marché à impact - un sujet "
+                "central pour une maison engagée comme société à mission et labellisée B Corp."
+            ),
+        ),
+    ],
+    note_methodo="Donnée annuelle (AFG) : revérifier qu'aucune publication plus récente n'est sortie avant réutilisation après le T1 2027.",
 )
 
 # --- 4. Épargne réglementée / assurance-vie ------------------------------
@@ -278,8 +302,10 @@ POSITIONNEMENT_BEELONG = {
         "3 ingénieurs patrimoniaux, 6 spécialistes investissement, 2 middle-officers, 1 responsable administratif",
     ],
     "Distinctions": [
-        "Prix Impact 2023, trophées OCCUR et Sommet du Patrimoine et de la Performance",
-        "Classement Décideurs Patrimoine (Leaders League)",
+        "Mention spéciale Impact 2023 (Occur)",
+        "Trophée du meilleur family office 2023 et 2024 (Occur, jury d'entrepreneurs), Coup de cœur 2025",
+        "Trophée d'or 2025 du Sommet du Patrimoine et de la Performance (jury de professionnels)",
+        "Classement \"Incontournable\" - Décideurs Patrimoine (Leaders League)",
     ],
 }
 
@@ -287,6 +313,7 @@ TOUTES_SECTIONS = [
     SECTION_MARCHES,
     SECTION_IMMOBILIER,
     SECTION_NON_COTE,
+    SECTION_IMPACT,
     SECTION_EPARGNE,
     SECTION_FISCALITE,
 ]
