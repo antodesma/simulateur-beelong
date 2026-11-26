@@ -618,8 +618,8 @@ with st.expander("Comment utiliser ce simulateur (à lire en premier)", expanded
         "Dans chaque onglet, les montants se modifient librement — aucun résultat n'est figé, tout se recalcule en direct.",
     ])
 
-tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9, tab10 = st.tabs(
-    ["Rémunération annuelle", "Trajectoire pluriannuelle", "Démembrement de propriété", "Succession", "Assurance-vie", "IFI", "SCI (IS vs IR)", "PER", "Note Beelong", "Copilote IA"]
+tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9, tab10, tab11 = st.tabs(
+    ["Rémunération annuelle", "Trajectoire pluriannuelle", "Démembrement de propriété", "Succession", "Assurance-vie", "IFI", "SCI (IS vs IR)", "PER", "Note Beelong", "Copilote IA", "Reporting"]
 )
 
 # Barre d'outils Plotly activée (zoom rectangle, panoramique, réinitialiser,
@@ -3372,6 +3372,158 @@ with tab10:
                         )
                 st.markdown(reponse)
             st.session_state.copilote_messages.append({"role": "assistant", "content": reponse})
+
+with tab11:
+    entete_section(
+        "Reporting consolidé",
+        "Position multi-actifs, part en investissement responsable, synthèse automatique",
+    )
+    pitch_usage(
+        "<strong>Le geste cœur du reporting en family office multi-actifs :</strong> rassembler des "
+        "positions venant de sources différentes (comptes-titres, SCPI, fonds euros, non coté) en une "
+        "seule vue consolidée, puis en tirer une lecture écrite sans tout retaper à la main. Saisis des "
+        "montants d'exemple pour voir le principe."
+    )
+    avertissement_compliance(
+        "Exemple pédagogique",
+        "Montants fictifs saisis librement ci-dessous. Ne reflète aucun patrimoine réel, aucun relevé de "
+        "compte, ni aucune allocation recommandée par Beelong Family Office.",
+    )
+
+    st.markdown(
+        f'<div style="font-family:\'Cormorant Garamond\', serif; font-weight:500; font-size:1.25rem; '
+        f'color:{NAVY}; margin:1.1rem 0 0.3rem;">1. Position consolidée</div>',
+        unsafe_allow_html=True,
+    )
+    st.caption("Un montant par classe d'actifs, comme s'ils venaient de relevés séparés — c'est la consolidation elle-même qui est la brique de reporting.")
+
+    montants_defaut = {
+        "epargne_securisee": 80_000,
+        "immobilier_non_cote": 150_000,
+        "marches_financiers": 120_000,
+        "investissements_non_cotes": 50_000,
+    }
+    cles_report = list(CLASSES_ACTIFS.keys())
+    colonnes_montants = st.columns(len(cles_report))
+    montants_report = {}
+    for col, cle in zip(colonnes_montants, cles_report):
+        with col:
+            montants_report[cle] = st.number_input(
+                LIBELLES_COURTS_CLASSES_ACTIFS[cle], min_value=0, step=5_000,
+                value=montants_defaut[cle], key=f"report_montant_{cle}", format="%d",
+            )
+
+    total_report = sum(montants_report.values())
+
+    if total_report <= 0:
+        st.info("Saisis au moins un montant pour générer la position consolidée.")
+    else:
+        ponderations_report = {cle: montant / total_report for cle, montant in montants_report.items()}
+        resultat_report = rendement_volatilite_panier(ponderations_report)
+
+        col_table, col_donut = st.columns([3, 2])
+        with col_table:
+            lignes_tableau = []
+            for cle in cles_report:
+                lignes_tableau.append({
+                    "Classe d'actifs": LIBELLES_COURTS_CLASSES_ACTIFS[cle],
+                    "Montant": f"{montants_report[cle]:,.0f} €".replace(",", " "),
+                    "Poids": f"{ponderations_report[cle]:.1%}",
+                    "Rendement moyen sourcé": f"{CLASSES_ACTIFS[cle].rendement_moyen:.1%}",
+                })
+            st.dataframe(lignes_tableau, hide_index=True, use_container_width=True)
+            st.markdown(
+                f"**Total consolidé : {total_report:,.0f} €**".replace(",", " ")
+                + f" &nbsp;·&nbsp; rendement moyen pondéré : **{resultat_report['rendement_moyen']:.2%}**",
+                unsafe_allow_html=True,
+            )
+        with col_donut:
+            classes_non_nulles = [cle for cle in cles_report if montants_report[cle] > 0]
+            fig_report = go.Figure(data=[go.Pie(
+                labels=[LIBELLES_COURTS_CLASSES_ACTIFS[cle] for cle in classes_non_nulles],
+                values=[montants_report[cle] for cle in classes_non_nulles],
+                hole=0.55,
+                marker=dict(colors=[COULEURS_CLASSES_ACTIFS[cle] for cle in classes_non_nulles]),
+                textinfo="percent",
+                textfont=dict(family=POLICE_CORPS_GRAPHIQUE, size=13),
+            )])
+            _mise_en_forme_graphique(fig_report, "Répartition consolidée", "")
+            fig_report.update_layout(
+                height=300, margin=dict(t=40, b=60, l=10, r=10), showlegend=True,
+                legend=dict(orientation="h", yanchor="top", y=-0.08, xanchor="center", x=0.5,
+                            font=dict(family=POLICE_CORPS_GRAPHIQUE, color=ENCRE_SECONDAIRE, size=12)),
+            )
+            st.plotly_chart(fig_report, use_container_width=True, config=CONFIG_GRAPHIQUE)
+
+        st.markdown(
+            f'<div style="font-family:\'Cormorant Garamond\', serif; font-weight:500; font-size:1.25rem; '
+            f'color:{NAVY}; margin:1.6rem 0 0.3rem;">2. Part en investissement responsable</div>',
+            unsafe_allow_html=True,
+        )
+        st.caption(
+            "Pour chaque poche, estime la part positionnée en fonds classés Article 8 ou 9 (SFDR) ou "
+            "équivalent ISR - c'est la définition officielle de l'investissement responsable en France, "
+            "pas un score d'impact maison."
+        )
+        colonnes_sfdr = st.columns(len(cles_report))
+        parts_sfdr = {}
+        valeurs_sfdr_defaut = {
+            "epargne_securisee": 20, "immobilier_non_cote": 10,
+            "marches_financiers": 40, "investissements_non_cotes": 15,
+        }
+        for col, cle in zip(colonnes_sfdr, cles_report):
+            with col:
+                parts_sfdr[cle] = st.slider(
+                    LIBELLES_COURTS_CLASSES_ACTIFS[cle], 0, 100,
+                    value=valeurs_sfdr_defaut[cle], key=f"report_sfdr_{cle}", format="%d%%",
+                )
+
+        part_sfdr_totale = sum(
+            montants_report[cle] * (parts_sfdr[cle] / 100) for cle in cles_report
+        ) / total_report
+        moyenne_nationale_sfdr = 0.59  # AFG, Panorama de l'investissement responsable 2025 (Art. 8 + 9 / encours totaux) - voir onglet Note Beelong
+
+        col_jauge1, col_jauge2 = st.columns(2)
+        col_jauge1.metric("Part Article 8/9 (cette position)", f"{part_sfdr_totale:.0%}")
+        col_jauge2.metric(
+            "Moyenne de marché (AFG, 2025)", f"{moyenne_nationale_sfdr:.0%}",
+            delta=f"{(part_sfdr_totale - moyenne_nationale_sfdr):+.0%} vs cette position",
+            delta_color="off",
+        )
+
+        st.markdown(
+            f'<div style="font-family:\'Cormorant Garamond\', serif; font-weight:500; font-size:1.25rem; '
+            f'color:{NAVY}; margin:1.6rem 0 0.3rem;">3. Synthèse automatique</div>',
+            unsafe_allow_html=True,
+        )
+        st.caption("Texte généré à partir des chiffres ci-dessus (pas un appel à une IA) - un brouillon à relire et personnaliser, jamais à envoyer tel quel.")
+
+        ecart_sfdr = part_sfdr_totale - moyenne_nationale_sfdr
+        phrase_ecart = (
+            f"au-dessus de la moyenne de marché ({moyenne_nationale_sfdr:.0%}, AFG 2025)"
+            if ecart_sfdr > 0.005
+            else f"en retrait par rapport à la moyenne de marché ({moyenne_nationale_sfdr:.0%}, AFG 2025)"
+            if ecart_sfdr < -0.005
+            else f"au niveau de la moyenne de marché ({moyenne_nationale_sfdr:.0%}, AFG 2025)"
+        )
+        classe_dominante = max(ponderations_report, key=ponderations_report.get)
+        texte_synthese = (
+            f"Position consolidée de {total_report:,.0f} € au total, répartie sur {len(cles_report)} classes "
+            f"d'actifs, avec une dominante sur « {LIBELLES_COURTS_CLASSES_ACTIFS[classe_dominante]} » "
+            f"({ponderations_report[classe_dominante]:.0%} du total). Le rendement moyen pondéré, à partir des "
+            f"données de marché sourcées, ressort à {resultat_report['rendement_moyen']:.2%}. "
+            f"La part positionnée en fonds Article 8/9 SFDR est estimée à {part_sfdr_totale:.0%}, "
+            f"{phrase_ecart}."
+        ).replace(",", " ")
+        st.markdown(
+            f"""
+            <div style="background:{SURFACE_CARTE}; border:1px solid {BORDURE}; border-left:3px solid {NAVY};
+                        padding:16px 20px; font-size:0.95rem; color:{ENCRE_SECONDAIRE}; line-height:1.6;">
+                {texte_synthese}
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
 st.markdown('<hr class="filet" style="margin-top:2.5rem;">', unsafe_allow_html=True)
 st.caption("Beelong Family Office — simulateur patrimonial, projet réalisé par Antonin Desmazures.")
