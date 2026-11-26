@@ -99,6 +99,33 @@ SECTION_MARCHES = SectionVeille(
     ),
 )
 
+# --- 1bis. Family offices : tendances du secteur -------------------------
+# Ajouté suite à une remarque d'Antonin : la note restait trop "marchés
+# génériques" et pas assez ancrée dans le monde des family offices dans
+# lequel évolue Beelong. Données du Baromètre EY/AFFO, référence du secteur.
+SECTION_FAMILY_OFFICE = SectionVeille(
+    titre="Family offices : tendances du secteur",
+    axe_beelong="Culture family office",
+    indicateurs=[
+        Indicateur(
+            libelle="Allocation d'actifs moyenne des family offices français",
+            valeur="Actions 57 % (dont private equity 34 %, actions cotées 23 %), immobilier 16 %, obligataire 12 %, liquidités 8 %, alternatifs 7 %",
+            date_donnee="enquête menée mars-mai 2026, 107 répondants représentant 928 familles",
+            source="EY / AFFO - 11e Baromètre des Family Offices",
+            commentaire="Le private equity recule de 3,5 points sur un an au profit des actions cotées (+5,7 pts).",
+            lecture="Repère utile pour situer une allocation donnée face à la moyenne du secteur en rendez-vous.",
+        ),
+        Indicateur(
+            libelle="Dynamique d'investissement sur 12 mois",
+            valeur="36 % des family offices ont accru leurs investissements (-6 pts sur un an), 48 % les ont maintenus (+4 pts), 16 % les ont réduits",
+            date_donnee="même enquête, 2026",
+            source="EY / AFFO",
+            lecture="Une prudence légèrement accrue par rapport à l'édition précédente, cohérente avec le contexte de taux et de fiscalité incertain.",
+        ),
+    ],
+    note_methodo="Baromètre annuel (édition de juin 2026 pour les données 2025) : revérifier qu'aucune édition plus récente n'est sortie avant réutilisation après mi-2027.",
+)
+
 # --- 2. Immobilier patrimonial -------------------------------------------
 SECTION_IMMOBILIER = SectionVeille(
     titre="Immobilier patrimonial",
@@ -311,6 +338,7 @@ POSITIONNEMENT_BEELONG = {
 
 TOUTES_SECTIONS = [
     SECTION_MARCHES,
+    SECTION_FAMILY_OFFICE,
     SECTION_IMMOBILIER,
     SECTION_NON_COTE,
     SECTION_IMPACT,
