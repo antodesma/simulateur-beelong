@@ -2378,6 +2378,7 @@ const ONGLETS = [
   { id: "sci", label: "SCI (IS vs IR)", desc: "Quel régime coûte le moins cher", ready: true },
   { id: "per", label: "PER", desc: "Verser plutôt que percevoir en net", ready: true },
   { id: "note", label: "Repères du moment", desc: "Veille marchés et secteur", ready: true },
+  { id: "reporting", label: "Reporting", desc: "Position consolidée multi-actifs et synthèse automatique", ready: true },
 ];
 
 // Onglets épinglés dans la barre d'appli (mobile) - les autres sont dans "Plus".
@@ -2391,6 +2392,7 @@ const CATEGORIES = [
   { id: "transmission", label: "Transmission", tabs: ["demembrement", "succession", "assurance_vie"] },
   { id: "patrimoine", label: "Patrimoine", tabs: ["ifi", "sci", "per"] },
   { id: "ressources", label: "Ressources", tabs: ["note"] },
+  { id: "reporting", label: "Reporting", tabs: ["reporting"] },
 ];
 function categorieDe(id) {
   return CATEGORIES.find(c => c.tabs.includes(id)) || CATEGORIES[0];
@@ -2411,6 +2413,7 @@ const CONTEXTE_PAR_ONGLET = {
   sci: { cat: "Patrimoine", texte: "SCI (IS vs IR)", accent: "var(--prune)" },
   per: { cat: "Patrimoine", texte: "PER", accent: "var(--dividende)" },
   note: { cat: "Ressources", texte: "Repères du moment", accent: "var(--ui-accent)" },
+  reporting: { cat: "Reporting", texte: "Reporting consolidé", accent: "var(--ui-accent)" },
 };
 function majBarreContexte(id) {
   const bar = document.getElementById("context-bar");
@@ -6700,6 +6703,163 @@ document.getElementById("btn-export-all").onclick = () => {
   const labelSpan = btn.querySelector(".label");
   exporterDossierComplet(btn, labelSpan, labelSpan.textContent);
 };
+
+/* ---- Reporting consolidé : position multi-actifs + part SFDR + synthèse ---- */
+
+const panelReporting = document.getElementById("panel-reporting");
+
+const MONTANTS_REPORTING_DEFAUT = {
+  epargne_securisee: 80000,
+  immobilier_non_cote: 150000,
+  marches_financiers: 120000,
+  investissements_non_cotes: 50000,
+};
+let montantsReporting = { ...MONTANTS_REPORTING_DEFAUT };
+
+const PARTS_SFDR_DEFAUT = {
+  epargne_securisee: 20,
+  immobilier_non_cote: 10,
+  marches_financiers: 40,
+  investissements_non_cotes: 15,
+};
+let partsSfdrReporting = { ...PARTS_SFDR_DEFAUT };
+
+// AFG, Panorama de l'investissement responsable 2025 - part des encours
+// classés Article 8 ou 9 SFDR (voir onglet "Repères du moment").
+const MOYENNE_NATIONALE_SFDR = 0.59;
+
+panelReporting.innerHTML = `
+  <div class="card card-lead" style="--panel-accent:var(--ui-accent)">
+    <div class="card-eyebrow">Reporting</div>
+    <h2>Reporting consolidé : une position multi-actifs <span style="color:var(--or); font-weight:700">lisible en un coup d'œil</span></h2>
+    <div class="sub">Le geste cœur du reporting en family office multi-actifs : rassembler des positions venant de sources différentes (comptes-titres, SCPI, fonds euros, non coté) en une seule vue consolidée, puis en tirer une lecture écrite sans tout retaper à la main.</div>
+    <div class="info-box" style="border-left-color:var(--alerte); background:color-mix(in srgb, var(--alerte) 12%, var(--surface));">
+      <strong>Exemple pédagogique</strong> — montants fictifs saisis librement ci-dessous. Ne reflète aucun patrimoine réel, aucun relevé de compte, ni aucune allocation recommandée par Beelong Family Office.
+    </div>
+
+    <hr class="section-sep">
+    <h3 class="sous-section">1. Position consolidée</h3>
+    <div class="caption-secondaire">Un montant par classe d'actifs, comme s'ils venaient de relevés séparés — c'est la consolidation elle-même qui est la brique de reporting.</div>
+    <div class="inline-fields" id="champs-reporting-montants" style="margin-top:10px;"></div>
+
+    <div style="display:flex; gap:32px; align-items:flex-start; flex-wrap:wrap; margin-top:18px;">
+      <div style="flex:2; min-width:280px;">
+        <div id="tableau-reporting"></div>
+        <div class="caption-secondaire" id="total-reporting" style="margin-top:10px; font-size:0.95rem;"></div>
+      </div>
+      <div style="flex:1; min-width:220px; display:flex; justify-content:center;">
+        <div id="chart-reporting-donut"></div>
+      </div>
+    </div>
+
+    <hr class="section-sep">
+    <h3 class="sous-section">2. Part en investissement responsable</h3>
+    <div class="caption-secondaire">Pour chaque poche, estime la part positionnée en fonds classés Article 8 ou 9 (SFDR) ou équivalent ISR — la définition officielle de l'investissement responsable en France, pas un score d'impact maison.</div>
+    <div class="inline-fields" id="champs-reporting-sfdr" style="margin-top:10px;"></div>
+    <div class="kpis" id="kpis-reporting-sfdr" style="margin-top:14px;"></div>
+
+    <hr class="section-sep">
+    <h3 class="sous-section">3. Synthèse automatique</h3>
+    <div class="caption-secondaire">Texte généré à partir des chiffres ci-dessus (pas un appel à une IA) — un brouillon à relire et personnaliser, jamais à envoyer tel quel.</div>
+    <div class="sub" id="synthese-reporting-texte" style="margin-top:10px; background:var(--surface); border:1px solid var(--border); border-left:3px solid var(--ui-accent); padding:14px 18px;"></div>
+  </div>
+`;
+
+document.getElementById("champs-reporting-montants").innerHTML = Object.entries(CLASSES_ACTIFS).map(([cle, c]) => `
+  <div>
+    <label class="field-label">${c.libelle}</label>
+    <input type="text" inputmode="numeric" id="input-reporting-montant-${cle}" value="${montantsReporting[cle]}">
+  </div>
+`).join("");
+
+document.getElementById("champs-reporting-sfdr").innerHTML = Object.entries(CLASSES_ACTIFS).map(([cle, c]) => `
+  <div>
+    <label class="field-label">${c.libelle} — part Art. 8/9 (%)</label>
+    <input type="number" min="0" max="100" step="5" id="input-reporting-sfdr-${cle}" value="${partsSfdrReporting[cle]}">
+  </div>
+`).join("");
+
+function calculerEtAfficherReporting() {
+  Object.keys(CLASSES_ACTIFS).forEach(cle => {
+    const champ = document.getElementById("input-reporting-montant-" + cle);
+    const val = parseFloat((champ.value || "0").toString().replace(/[^\d.-]/g, "")) || 0;
+    montantsReporting[cle] = Math.max(0, val);
+  });
+  Object.keys(CLASSES_ACTIFS).forEach(cle => {
+    const champ = document.getElementById("input-reporting-sfdr-" + cle);
+    partsSfdrReporting[cle] = Math.min(100, Math.max(0, parseFloat(champ.value) || 0));
+  });
+
+  const total = Object.values(montantsReporting).reduce((a, b) => a + b, 0);
+  const tableauEl = document.getElementById("tableau-reporting");
+  const totalEl = document.getElementById("total-reporting");
+  const donutEl = document.getElementById("chart-reporting-donut");
+  const kpisSfdrEl = document.getElementById("kpis-reporting-sfdr");
+  const syntheseEl = document.getElementById("synthese-reporting-texte");
+
+  if (total <= 0) {
+    tableauEl.innerHTML = "";
+    totalEl.textContent = "Saisis au moins un montant pour générer la position consolidée.";
+    donutEl.innerHTML = "";
+    kpisSfdrEl.innerHTML = "";
+    syntheseEl.textContent = "";
+    return;
+  }
+
+  const ponderations = {};
+  Object.keys(CLASSES_ACTIFS).forEach(cle => { ponderations[cle] = montantsReporting[cle] / total; });
+  const rendementPondere = Object.entries(ponderations).reduce(
+    (acc, [cle, p]) => acc + p * CLASSES_ACTIFS[cle].rendementMoyen, 0
+  );
+
+  tableauEl.innerHTML = `
+    <table class="detail-table">
+      <thead><tr><th>Classe d'actifs</th><th>Montant</th><th>Poids</th><th>Rendement sourcé</th></tr></thead>
+      <tbody>
+        ${Object.keys(CLASSES_ACTIFS).map(cle => `
+          <tr>
+            <td>${CLASSES_ACTIFS[cle].libelle}</td>
+            <td>${fmtEUR(montantsReporting[cle])}</td>
+            <td>${(ponderations[cle] * 100).toFixed(1)} %</td>
+            <td>${(CLASSES_ACTIFS[cle].rendementMoyen * 100).toFixed(1)} %</td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
+  totalEl.innerHTML = `<strong>Total consolidé : ${fmtEUR(total)}</strong> · rendement moyen pondéré : <strong>${(rendementPondere * 100).toFixed(2)} %</strong>`;
+
+  donutEl.innerHTML = donutChart(
+    Object.keys(CLASSES_ACTIFS).filter(cle => montantsReporting[cle] > 0).map(cle => ({
+      label: CLASSES_ACTIFS[cle].libelle, value: ponderations[cle], color: COULEURS_CLASSES[cle],
+    }))
+  );
+
+  const partSfdrTotale = Object.keys(CLASSES_ACTIFS).reduce(
+    (acc, cle) => acc + montantsReporting[cle] * (partsSfdrReporting[cle] / 100), 0
+  ) / total;
+  const ecart = partSfdrTotale - MOYENNE_NATIONALE_SFDR;
+  kpisSfdrEl.innerHTML = `
+    <div class="kpi"><div class="label">Part Article 8/9 (cette position)</div><div class="value">${(partSfdrTotale * 100).toFixed(0)} %</div></div>
+    <div class="kpi kpi-primary"><div class="label">Moyenne de marché (AFG, 2025)</div><div class="value">${(MOYENNE_NATIONALE_SFDR * 100).toFixed(0)} %</div><div class="note">${ecart >= 0 ? "+" : ""}${(ecart * 100).toFixed(0)} pt vs cette position</div></div>
+  `;
+
+  const classeDominante = Object.keys(ponderations).reduce((a, b) => ponderations[a] > ponderations[b] ? a : b);
+  const phraseEcart = ecart > 0.005
+    ? `au-dessus de la moyenne de marché (${(MOYENNE_NATIONALE_SFDR * 100).toFixed(0)} %, AFG 2025)`
+    : ecart < -0.005
+      ? `en retrait par rapport à la moyenne de marché (${(MOYENNE_NATIONALE_SFDR * 100).toFixed(0)} %, AFG 2025)`
+      : `au niveau de la moyenne de marché (${(MOYENNE_NATIONALE_SFDR * 100).toFixed(0)} %, AFG 2025)`;
+
+  syntheseEl.innerHTML = `Position consolidée de ${fmtEUR(total)} au total, répartie sur ${Object.keys(CLASSES_ACTIFS).length} classes d'actifs, avec une dominante sur « ${CLASSES_ACTIFS[classeDominante].libelle} » (${(ponderations[classeDominante] * 100).toFixed(0)} % du total). Le rendement moyen pondéré, à partir des données de marché sourcées, ressort à ${(rendementPondere * 100).toFixed(2)} %. La part positionnée en fonds Article 8/9 SFDR est estimée à ${(partSfdrTotale * 100).toFixed(0)} %, ${phraseEcart}.`;
+}
+
+Object.keys(CLASSES_ACTIFS).forEach(cle => {
+  document.getElementById("input-reporting-montant-" + cle).oninput = calculerEtAfficherReporting;
+  document.getElementById("input-reporting-sfdr-" + cle).oninput = calculerEtAfficherReporting;
+});
+
+calculerEtAfficherReporting();
 
 renderScenarioList();
 buildCustomSelect(document.getElementById("select-scenario-a"));
