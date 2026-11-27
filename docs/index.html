@@ -6818,7 +6818,7 @@ panelReporting.innerHTML = `
 document.getElementById("champs-reporting-montants").innerHTML = Object.entries(CLASSES_ACTIFS).map(([cle, c]) => `
   <div>
     <label class="field-label">${c.libelle}</label>
-    <input type="text" inputmode="numeric" id="input-reporting-montant-${cle}" value="${montantsReporting[cle]}">
+    <input type="text" inputmode="numeric" id="input-reporting-montant-${cle}" value="${montantsReporting[cle].toLocaleString("fr-FR")}">
   </div>
 `).join("");
 
@@ -6832,8 +6832,9 @@ document.getElementById("champs-reporting-sfdr").innerHTML = Object.entries(CLAS
 function calculerEtAfficherReporting() {
   Object.keys(CLASSES_ACTIFS).forEach(cle => {
     const champ = document.getElementById("input-reporting-montant-" + cle);
-    const val = parseFloat((champ.value || "0").toString().replace(/[^\d.-]/g, "")) || 0;
-    montantsReporting[cle] = Math.max(0, val);
+    const val = Number(chiffresBruts(champ.value));
+    montantsReporting[cle] = isFinite(val) && val >= 0 ? val : 0;
+    formaterChampMontant(champ);
   });
   Object.keys(CLASSES_ACTIFS).forEach(cle => {
     const champ = document.getElementById("input-reporting-sfdr-" + cle);
