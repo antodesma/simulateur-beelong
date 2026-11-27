@@ -91,6 +91,17 @@
     flex-direction: column;
     justify-content: center;
   }
+  /* Page d'accueil (onglet Synthèse) seulement : habillage "coffre-fort" sombre,
+     cohérent avec les tons déjà utilisés dans .hero-visual - toute la navigation
+     (barre d'onglets, fil d'Ariane) reste claire au-dessus, et les 10 onglets de
+     calcul restent clairs en dessous (.hero redevient .hero-compact partout
+     ailleurs) : le sombre reste réservé au moment "vitrine", jamais au travail. */
+  .hero:not(.hero-compact) {
+    background:
+      radial-gradient(900px 520px at 85% -12%, rgba(227,165,121,0.14), transparent 60%),
+      radial-gradient(circle at 18% 115%, rgba(227,165,121,0.09), transparent 55%),
+      linear-gradient(165deg, #142c24 0%, #11251f 100%);
+  }
   .hero.hero-compact { min-height: 0; }
   .hero-grid {
     max-width: 980px; margin: 0 auto;
@@ -104,6 +115,7 @@
   }
   .brand-row { display: flex; align-items: center; gap: 11px; margin-bottom: 22px; }
   .sail-mark { flex: none; display: block; overflow: visible; color: var(--ink); }
+  .hero:not(.hero-compact) .sail-mark { color: #f7f5ef; }
   /* Petit logo vivant : les ailes frémissent légèrement - discret, quelques
      dixièmes de seconde par cycle, jamais au point de distraire d'une icône
      de 26px. */
@@ -125,6 +137,7 @@
     text-transform: uppercase;
     color: var(--ink-muted);
   }
+  .hero:not(.hero-compact) .brand-name { color: rgba(247,245,239,0.72); }
   /* Badge "pour qui" - contextualise l'outil avant même le titre, comme on
      l'a fait sur la page de garde du PDF : le lecteur sait dès l'arrivée que cet
      outil a été construit pour Beelong Family Office, pas un outil générique. */
@@ -138,16 +151,26 @@
     padding: 6px 14px;
     margin-bottom: 16px;
   }
+  .hero:not(.hero-compact) .hero-badge-pour {
+    color: #11251f;
+    border-color: transparent;
+    background: #e3a579;
+    font-weight: 700;
+  }
   .hero h1 { font-size: clamp(30px, 3.6vw, 44px); letter-spacing: -0.2px; color: var(--ink); font-weight: 400; max-width: 480px; }
+  .hero:not(.hero-compact) h1 { color: #f7f5ef; }
   .hero p { margin: 16px 0 0; color: var(--ink-muted); font-size: 15.5px; line-height: 1.55; max-width: 440px; }
+  .hero:not(.hero-compact) p { color: rgba(247,245,239,0.72); }
   .hero-trust {
     display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
     margin-top: 24px;
     font-family: "Barlow", sans-serif; font-size: 12.5px; font-weight: 500; color: var(--ink-muted);
   }
+  .hero:not(.hero-compact) .hero-trust { color: rgba(247,245,239,0.72); }
   .hero-trust-item { display: inline-flex; align-items: center; gap: 6px; }
   .hero-trust-item svg { flex: none; opacity: 0.8; }
   .hero-seal { display: inline-flex; align-items: center; gap: 5px; color: var(--or); font-weight: 600; }
+  .hero:not(.hero-compact) .hero-seal { color: #e3a579; }
   .hero-seal svg { flex: none; }
   .hero-ctas { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 28px; }
   .hero-cta {
@@ -158,6 +181,8 @@
     transition: background 0.15s ease, transform 0.15s ease;
   }
   .hero-cta:hover { background: var(--ui-accent); transform: translateY(-1px); }
+  .hero:not(.hero-compact) .hero-cta { background: #e3a579; color: #11251f; }
+  .hero:not(.hero-compact) .hero-cta:hover { background: #edb68c; }
   .hero-cta-ghost {
     font: inherit; font-family: "Barlow", sans-serif; font-size: 14px; font-weight: 600;
     background: none; color: var(--ink);
@@ -165,10 +190,13 @@
     transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
   }
   .hero-cta-ghost:hover { border-color: var(--ui-accent); background: var(--surface-2); transform: translateY(-1px); }
+  .hero:not(.hero-compact) .hero-cta-ghost { color: #f7f5ef; border-color: rgba(247,245,239,0.3); }
+  .hero:not(.hero-compact) .hero-cta-ghost:hover { border-color: #e3a579; background: rgba(247,245,239,0.06); }
   .hero-signature {
     margin-top: 24px;
     font-family: "Barlow", sans-serif; font-size: 11px; color: var(--ink-muted); opacity: 0.75;
   }
+  .hero:not(.hero-compact) .hero-signature { color: rgba(247,245,239,0.72); }
   .hero-visual {
     position: relative; overflow: hidden; min-height: 320px;
     background: radial-gradient(circle at 62% 38%, #2a4b40 0%, #1f3a32 45%, #1a3932 100%);
