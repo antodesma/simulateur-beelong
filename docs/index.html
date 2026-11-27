@@ -19,10 +19,15 @@
     --navy: #1a3932;
     --navy-hover: #244f44;
     --creme: #ffffff;
-    --salaire: #2e5c94;
-    --dividende: #b5672e;
+    /* Palette catégorielle (les 4 teintes qui opposent "option A / option B"
+       dans les titres, jauges et graphiques) - reprise pour appartenir à la
+       même famille que le vert forêt et l'or/terracotta du reste de l'outil,
+       plutôt que le bleu/orange/violet hérités de l'ancienne maquette Grand
+       Large Patrimoine, qui juraient avec l'identité Beelong. */
+    --salaire: #3b6578;
+    --dividende: #c17a4a;
     --demembrement: #3d7a63;
-    --prune: #8a3a5e;
+    --prune: #74435a;
     --or: #c07050;
     --alerte: #fab219;
     --alerte-ink: #1a1400;
@@ -55,10 +60,10 @@
     --navy: #f2efe6;
     --navy-hover: #ffffff;
     --creme: #13201c;
-    --salaire: #7fa7df;
-    --dividende: #e0975a;
-    --demembrement: #6fc3a3;
-    --prune: #c47ca0;
+    --salaire: #8fb3c2;
+    --dividende: #e3a579;
+    --demembrement: #74c0a0;
+    --prune: #c98ba3;
     --or: #e0a07e;
     --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 4px 12px -4px rgba(0,0,0,0.35);
     --shadow-lift: 0 16px 32px -12px rgba(0,0,0,0.5);
@@ -484,22 +489,26 @@
   .kpi.kpi-primary .note { display: flex; flex-direction: column; align-items: center; }
   @media (max-width: 560px) { .kpi.kpi-primary .value { font-size: 32px; } }
 
-  /* Aperçu "plus moderne" du module Rémunération, à valider avant de
-     généraliser - toujours sobre (teintes basses, pas de néon), juste plus de
-     profondeur (ombres), de dégradé sur l'accent, et une 2e couleur (prune)
-     utilisée avec parcimonie sur le chiffre le plus important. */
-  #panel-remuneration .card.card-lead { box-shadow: var(--shadow-lift); }
-  #panel-remuneration .card.card-lead::before {
+  /* Traitement "plus de profondeur" (ombres, dégradé sur l'accent, prune en
+     touche sur le chiffre-clé) - testé d'abord sur le seul module Rémunération,
+     étendu ici à tous les modules de calcul pour que l'ensemble de l'outil ait
+     la même tenue, pas uniquement la page d'accueil. */
+  .card.card-lead { box-shadow: var(--shadow-lift); }
+  .card.card-lead::before {
     height: 5px;
     background: linear-gradient(90deg, var(--panel-accent, var(--ui-accent)), color-mix(in srgb, var(--panel-accent, var(--ui-accent)) 35%, var(--prune)));
   }
-  #panel-remuneration .kpi { box-shadow: var(--shadow); transition: box-shadow 0.15s ease, transform 0.15s ease; }
-  #panel-remuneration .kpi:hover { transform: translateY(-1px); box-shadow: var(--shadow-lift); }
+  .kpi { box-shadow: var(--shadow); transition: box-shadow 0.15s ease, transform 0.15s ease; }
+  .kpi:hover { transform: translateY(-1px); box-shadow: var(--shadow-lift); }
+  .kpi.kpi-primary { box-shadow: var(--shadow-lift); }
+  /* Le dégradé prune + chiffre en prune reste réservé à la carte "Écart" de
+     Rémunération (seule kpi-primary d'origine sans couleur de résultat déjà
+     assignée) - l'étendre à toutes les kpi-primary teinterait en prune des
+     chiffres qui ont déjà leur propre sens de couleur ailleurs (vert, etc.). */
   #panel-remuneration .kpi.kpi-primary {
     background: linear-gradient(165deg, color-mix(in srgb, var(--prune) 9%, var(--surface)), var(--surface));
     border-left-width: 4px;
     border-left-color: var(--prune);
-    box-shadow: var(--shadow-lift);
   }
   #panel-remuneration .kpi.kpi-primary .value { color: var(--prune); }
   .kpi.kpi-gauge { display: flex; flex-direction: column; align-items: center; text-align: center; }
@@ -1418,7 +1427,7 @@
   /* Tailles tactiles : boutons et zones interactives confortables au doigt (>=44px) */
   .toggle-group button, .radio-group label, button.ex-btn, button.clear-btn, button.send-btn,
   nav.tabs button, .sheet-panel button.sheet-item, input[type="number"], input[type="text"][inputmode="numeric"] { min-height: 44px; }
-  input[type="checkbox"], input[type="radio"] { width: 18px; height: 18px; }
+  input[type="checkbox"], input[type="radio"] { width: 18px; height: 18px; accent-color: var(--ui-accent); }
 </style>
 <!-- Compteur de visites GoatCounter (gratuit, respectueux de la vie privée, sans cookie) -->
 <script data-goatcounter="https://anto-2003.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -5595,10 +5604,10 @@ function calculerKpisDepuisEtat(e) {
 
 // Couleurs des modules en RGB (mode clair), pour les graphiques dessinés
 // directement dans le PDF - mêmes teintes que l'interface (var(--salaire) etc).
-const COULEUR_SALAIRE = [46, 92, 148], COULEUR_DIVIDENDE = [181, 103, 46],
-  COULEUR_DEMEMBREMENT = [27, 143, 111], COULEUR_PRUNE = [138, 58, 94],
+const COULEUR_SALAIRE = [59, 101, 120], COULEUR_DIVIDENDE = [193, 122, 74],
+  COULEUR_DEMEMBREMENT = [61, 122, 99], COULEUR_PRUNE = [116, 67, 90],
   COULEUR_INK = [3, 0, 28], COULEUR_INK_MUTED = [107, 104, 128], COULEUR_BORDER = [226, 223, 216],
-  COULEUR_SALAIRE_CLAIR = [208, 220, 233], // teinte pâle (salaire mélangé à du blanc) pour l'aire sous la courbe
+  COULEUR_SALAIRE_CLAIR = [212, 222, 226], // teinte pâle (salaire mélangé à du blanc) pour l'aire sous la courbe
   COULEUR_OR = [173, 125, 31]; // même teinte que --or (mode clair), pour le sceau et la touche nautique de la page de garde
 
 // Un chapitre par comparaison (10, comme les cartes de la Synthèse) - sert au
