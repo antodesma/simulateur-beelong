@@ -484,6 +484,14 @@
      le plus lourd, ce que l'écart chiffré seul ne donne pas à voir. */
   .kpi-jauge-track { margin-top: 12px; height: 5px; border-radius: 4px; background: var(--surface); overflow: hidden; }
   .kpi-jauge-fill { height: 100%; border-radius: 4px; }
+  /* Variante "case" du résultat : accent en bandeau plein en haut de la
+     carte (au lieu du simple liseré gauche des .kpi standards) - c'est la
+     version retenue pour le bloc résultat vedette de chaque module. */
+  .kpi.kpi-case { border-left: none; position: relative; padding-top: 20px; overflow: hidden; }
+  .kpi.kpi-case::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: var(--case-color, var(--ui-accent));
+  }
   .kpi.kpi-primary { background: var(--surface); border-left-width: 3.5px; text-align: center; padding-top: 18px; padding-bottom: 18px; display: flex; flex-direction: column; justify-content: center; }
   .kpi.kpi-combo { flex-direction: row; align-items: center; gap: 22px; flex-wrap: wrap; }
   .kpi-combo-col { flex: 1; min-width: 150px; }
@@ -626,9 +634,10 @@
      tout en majuscules (volontairement masquée plus bas, cf. .card .card-eyebrow) :
      un petit onglet de couleur façon classeur, plus en situation pour un outil
      de reporting family office qu'un libellé générique. */
-  .tab-index { display: flex; align-items: center; gap: 12px; margin-bottom: 15px; }
+  .tab-index { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
   .tab-index .tab-mark {
-    width: 8px; height: 30px; flex: none; border-radius: 3px;
+    width: 34px; height: 44px; flex: none;
+    border-radius: 4px 10px 10px 4px;
     background: var(--panel-accent, var(--ui-accent));
   }
   .tab-index .tab-label {
@@ -3620,13 +3629,13 @@ function calculerEtAfficherTab1() {
   const maxNet100 = Math.max(netSalaire, netDividende) || 1;
 
   document.getElementById("kpis-100").innerHTML = `
-    <div class="kpi" style="background:color-mix(in srgb, ${SALAIRE_COLOR} 9%, var(--surface)); border-left-color:${SALAIRE_COLOR};">
+    <div class="kpi kpi-case" style="--case-color:${SALAIRE_COLOR};">
       <div class="label">Net si 100 % ${labelRemuneration()}</div>
       <div class="value" id="val-salaire100" style="color:${SALAIRE_COLOR}"></div>
       <div class="kpi-jauge-track"><div class="kpi-jauge-fill" style="width:${(netSalaire / maxNet100 * 100).toFixed(1)}%; background:${SALAIRE_COLOR};"></div></div>
     </div>
     <div class="kpi kpi-primary"><div class="label">Écart</div><div class="value" id="val-ecart100"></div><div class="note">${badgeChoix(ecart >= 0 ? SALAIRE_COLOR : DIVIDENDE_COLOR, texteFaveur(ecart, "en faveur du " + meilleur))}</div></div>
-    <div class="kpi" style="background:color-mix(in srgb, ${DIVIDENDE_COLOR} 9%, var(--surface)); border-left-color:${DIVIDENDE_COLOR};">
+    <div class="kpi kpi-case" style="--case-color:${DIVIDENDE_COLOR};">
       <div class="label">Net si 100 % dividende</div>
       <div class="value" id="val-dividende100" style="color:${DIVIDENDE_COLOR}"></div>
       <div class="kpi-jauge-track"><div class="kpi-jauge-fill" style="width:${(netDividende / maxNet100 * 100).toFixed(1)}%; background:${DIVIDENDE_COLOR};"></div></div>
