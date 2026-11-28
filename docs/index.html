@@ -479,6 +479,11 @@
   .kpi .label { font-size: 15px; font-weight: 600; color: var(--ink-muted); font-variant: small-caps; letter-spacing: 0.02em; }
   .kpi .value { font-family: "Cormorant Garamond", Georgia, serif; font-size: 30px; font-weight: 500; margin-top: 5px; font-variant-numeric: tabular-nums; }
   .kpi .note { font-size: 12.5px; color: var(--ink-muted); margin-top: 4px; line-height: 1.4; }
+  /* Jauge proportionnelle optionnelle sous une valeur de comparaison (ex. net
+     salaire vs net dividende) - montre d'un coup d'oeil lequel des deux pèse
+     le plus lourd, ce que l'écart chiffré seul ne donne pas à voir. */
+  .kpi-jauge-track { margin-top: 12px; height: 5px; border-radius: 4px; background: var(--surface); overflow: hidden; }
+  .kpi-jauge-fill { height: 100%; border-radius: 4px; }
   .kpi.kpi-primary { background: var(--surface); border-left-width: 3.5px; text-align: center; padding-top: 18px; padding-bottom: 18px; display: flex; flex-direction: column; justify-content: center; }
   .kpi.kpi-combo { flex-direction: row; align-items: center; gap: 22px; flex-wrap: wrap; }
   .kpi-combo-col { flex: 1; min-width: 150px; }
@@ -604,7 +609,32 @@
   .compare-chip { display: flex; align-items: center; gap: 9px; margin-bottom: 14px; }
   .compare-chip-item { display: inline-flex; align-items: center; gap: 6px; font-family: "Barlow", sans-serif; font-size: 12.5px; font-weight: 600; color: var(--ink); }
   .compare-chip-vs { font-size: 11px; color: var(--ink-muted); font-weight: 500; }
-  h3.sous-section { font-size: 17px; font-family: "Barlow", sans-serif; font-weight: 600; margin: 28px 0 8px; color: var(--ink); }
+  h3.sous-section { font-size: 23px; font-family: "Cormorant Garamond", Georgia, serif; font-weight: 500; margin: 30px 0 9px; color: var(--ink); display: flex; align-items: baseline; gap: 11px; }
+  /* Médaillon de numéro, uniquement pour les sous-sections réellement
+     séquentielles (ex. Reporting : "1. Position consolidée", "2. ..."), dont
+     le libellé commence par "N. " dans le texte - pas un repère ajouté sur
+     des sous-titres qui ne sont pas une suite logique. */
+  h3.sous-section .sous-num {
+    font-size: 14px; font-weight: 700; font-family: "Barlow", sans-serif;
+    color: var(--panel-accent, var(--ui-accent));
+    border: 1.5px solid var(--panel-accent, var(--ui-accent));
+    border-radius: 50%; width: 23px; height: 23px; flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    transform: translateY(-2px);
+  }
+  /* Nouveau repère de catégorie en tête de carte, à la place de l'étiquette
+     tout en majuscules (volontairement masquée plus bas, cf. .card .card-eyebrow) :
+     un petit onglet de couleur façon classeur, plus en situation pour un outil
+     de reporting family office qu'un libellé générique. */
+  .tab-index { display: flex; align-items: center; gap: 12px; margin-bottom: 15px; }
+  .tab-index .tab-mark {
+    width: 8px; height: 30px; flex: none; border-radius: 3px;
+    background: var(--panel-accent, var(--ui-accent));
+  }
+  .tab-index .tab-label {
+    font-family: "Barlow", sans-serif; font-size: 12.5px; font-weight: 600;
+    color: var(--ink-muted); letter-spacing: 0.01em;
+  }
   /* Regroupe visuellement un sous-bloc (ex. "rachat du vivant" vs "transmission
      au décès" dans un même module) sous une couleur dédiée, pour qu'on ne les
      confonde pas en un coup d'oeil - étend le motif de bordure gauche déjà
@@ -3429,7 +3459,7 @@ let montantB = 0;
 
 panelRem.innerHTML = `
   <div class="card card-lead" style="--panel-accent:var(--salaire)">
-    <div class="card-eyebrow">Dirigeant · Rémunération annuelle</div>
+    <div class="tab-index"><div class="tab-mark"></div><div class="tab-label">Dirigeant · Rémunération annuelle</div></div>
     <h2><span style="color:var(--salaire); font-weight:700">Salaire</span> <span style="font-weight:700">ou</span> <span style="color:var(--dividende); font-weight:700">dividende</span><span class="titre-question"> : qu'est-ce qui vous laisse le plus net en poche ?</span></h2>
     <div class="sub">Pour un même montant disponible dans l'entreprise, salaire et dividende ne laissent presque jamais le même net en poche - vous allez voir lequel l'emporte, et de combien.</div>
 
@@ -3587,11 +3617,20 @@ function calculerEtAfficherTab1() {
 
   const ecart = netSalaire - netDividende;
   const meilleur = ecart >= 0 ? labelRemuneration() : "dividende";
+  const maxNet100 = Math.max(netSalaire, netDividende) || 1;
 
   document.getElementById("kpis-100").innerHTML = `
-    <div class="kpi" style="background:color-mix(in srgb, ${SALAIRE_COLOR} 9%, var(--surface)); border-left-color:${SALAIRE_COLOR};"><div class="label">Net si 100 % ${labelRemuneration()}</div><div class="value" id="val-salaire100" style="color:${SALAIRE_COLOR}"></div></div>
-    <div class="kpi" style="background:color-mix(in srgb, ${DIVIDENDE_COLOR} 9%, var(--surface)); border-left-color:${DIVIDENDE_COLOR};"><div class="label">Net si 100 % dividende</div><div class="value" id="val-dividende100" style="color:${DIVIDENDE_COLOR}"></div></div>
+    <div class="kpi" style="background:color-mix(in srgb, ${SALAIRE_COLOR} 9%, var(--surface)); border-left-color:${SALAIRE_COLOR};">
+      <div class="label">Net si 100 % ${labelRemuneration()}</div>
+      <div class="value" id="val-salaire100" style="color:${SALAIRE_COLOR}"></div>
+      <div class="kpi-jauge-track"><div class="kpi-jauge-fill" style="width:${(netSalaire / maxNet100 * 100).toFixed(1)}%; background:${SALAIRE_COLOR};"></div></div>
+    </div>
     <div class="kpi kpi-primary"><div class="label">Écart</div><div class="value" id="val-ecart100"></div><div class="note">${badgeChoix(ecart >= 0 ? SALAIRE_COLOR : DIVIDENDE_COLOR, texteFaveur(ecart, "en faveur du " + meilleur))}</div></div>
+    <div class="kpi" style="background:color-mix(in srgb, ${DIVIDENDE_COLOR} 9%, var(--surface)); border-left-color:${DIVIDENDE_COLOR};">
+      <div class="label">Net si 100 % dividende</div>
+      <div class="value" id="val-dividende100" style="color:${DIVIDENDE_COLOR}"></div>
+      <div class="kpi-jauge-track"><div class="kpi-jauge-fill" style="width:${(netDividende / maxNet100 * 100).toFixed(1)}%; background:${DIVIDENDE_COLOR};"></div></div>
+    </div>
   `;
   animerValeurEuro(document.getElementById("val-salaire100"), netSalaire);
   animerValeurEuro(document.getElementById("val-dividende100"), netDividende);
@@ -3853,7 +3892,7 @@ let nombreEnfantsReel = 2;
 
 panelSuccession.innerHTML = `
   <div class="card card-lead" style="--panel-accent:var(--dividende)">
-    <div class="card-eyebrow">Transmission · Succession</div>
+    <div class="tab-index"><div class="tab-mark"></div><div class="tab-label">Transmission · Succession</div></div>
     <h2>À votre décès, combien reste-t-il à vos héritiers selon leur <span style="color:var(--dividende); font-weight:700">lien de parenté</span><span class="titre-question"> ?</span></h2>
     <div class="sub">Un conjoint n'est pas taxé, un enfant l'est au-delà de 100 000 € - le lien de parenté change tout. Articles 777, 779 et 796-0 bis du CGI.</div>
     <div class="info-box">
@@ -4057,7 +4096,7 @@ let nombreBeneficiairesTransmission = 1;
 
 panelAV.innerHTML = `
   <div class="card card-lead" style="--panel-accent:var(--salaire)">
-    <div class="card-eyebrow">Transmission · Assurance-vie</div>
+    <div class="tab-index"><div class="tab-mark"></div><div class="tab-label">Transmission · Assurance-vie</div></div>
     <h2><span style="color:var(--salaire); font-weight:700">Assurance-vie</span><span class="titre-question"> : combien vous reste-t-il net, au rachat et à la transmission ?</span></h2>
     <div class="sub">L'abattement de 152 500 € s'applique par bénéficiaire, quel que soit leur nombre. Régime du PFU pour les rachats, articles 990 I et 757 B du CGI pour la transmission.</div>
 
@@ -4261,7 +4300,7 @@ let valeurEntrepriseDutreil = 0;
 
 panelDemembrement.innerHTML = `
   <div class="card card-lead" style="--panel-accent:var(--or)">
-    <div class="card-eyebrow">Transmission · Démembrement de propriété</div>
+    <div class="tab-index"><div class="tab-mark"></div><div class="tab-label">Transmission · Démembrement de propriété</div></div>
     <h2>Transmettre en <span style="color:var(--salaire); font-weight:700">pleine propriété</span>, ou en <span style="color:var(--demembrement); font-weight:700">nue-propriété</span><span class="titre-question"> : qu'est-ce qui vous fait économiser le plus de droits ?</span></h2>
     <div class="sub">Plus le donateur est jeune, plus la part taxable de la nue-propriété est faible : les droits à payer en sont directement réduits. Ligne directe, abattement de 100 000 €, barème de l'article 669 du CGI.</div>
     <div class="info-box">
@@ -4302,7 +4341,7 @@ panelDemembrement.innerHTML = `
   </div>
 
   <div class="card card-lead" style="--panel-accent:var(--prune)">
-    <div class="card-eyebrow">Transmission · Pacte Dutreil</div>
+    <div class="tab-index"><div class="tab-mark"></div><div class="tab-label">Transmission · Pacte Dutreil</div></div>
     <h2>Transmettre l'entreprise : combien le <span style="color:var(--prune); font-weight:700">Pacte Dutreil</span><span class="titre-question"> vous fait-il économiser ?</span></h2>
     <div class="sub">75 % de la valeur transmise exonérée avant tout calcul de droits, sous conditions strictes de conservation des titres et de direction effective - ce module chiffre l'économie, il ne vérifie pas que les conditions sont réunies.</div>
     <div class="inline-fields">
@@ -4386,7 +4425,7 @@ let valeurAutresBiensIfiB = 0;
 
 panelIfi.innerHTML = `
   <div class="card card-lead" style="--panel-accent:var(--or)">
-    <div class="card-eyebrow">Patrimoine · IFI</div>
+    <div class="tab-index"><div class="tab-mark"></div><div class="tab-label">Patrimoine · IFI</div></div>
     <h2>Votre patrimoine immobilier franchit-il le seuil de l'<span style="color:var(--or); font-weight:700">IFI</span><span class="titre-question"> ?</span></h2>
     <div class="sub">Le seuil se déclenche dès 1,3 M€ de patrimoine net taxable - un bien de famille ou une résidence secondaire peut suffire à le franchir. Barème progressif, décote et abattement de 30 % sur la résidence principale, articles 964, 973 et 977 du CGI.</div>
     <div class="info-box">
@@ -4488,7 +4527,7 @@ let anneesDetentionSciB = 25;
 
 panelSci.innerHTML = `
   <div class="card card-lead" style="--panel-accent:var(--prune)">
-    <div class="card-eyebrow">Patrimoine · SCI (IS vs IR)</div>
+    <div class="tab-index"><div class="tab-mark"></div><div class="tab-label">Patrimoine · SCI (IS vs IR)</div></div>
     <h2>SCI à l'<span style="color:var(--salaire); font-weight:700">IR</span> ou à l'<span style="color:var(--demembrement); font-weight:700">IS</span><span class="titre-question"> : quel régime vous coûte le moins cher ?</span></h2>
     <div class="sub">Même bien, mêmes loyers : le régime choisi à la création change la façon dont loyers et plus-value sont imposés, et donc ce qu'il vous en reste. Revenus locatifs et plus-value de cession, cumulés sur la durée de détention.</div>
     <div class="info-box">
@@ -4637,7 +4676,7 @@ let versementPerB = 0;
 
 panelPer.innerHTML = `
   <div class="card card-lead" style="--panel-accent:var(--dividende)">
-    <div class="card-eyebrow">Patrimoine · PER</div>
+    <div class="tab-index"><div class="tab-mark"></div><div class="tab-label">Patrimoine · PER</div></div>
     <h2>PER : qu'avez-vous à gagner à <span style="color:var(--demembrement); font-weight:700">verser</span> plutôt qu'à <span style="color:var(--salaire); font-weight:700">percevoir en net</span><span class="titre-question"> ?</span></h2>
     <div class="sub">Chaque euro versé réduit votre revenu imposable cette année - reste à savoir si l'avantage tient toujours une fois la fiscalité de sortie prise en compte. Économie d'impôt immédiate, capitalisation en franchise d'impôt, fiscalité différée à la sortie.</div>
     <div class="info-box">
@@ -5120,7 +5159,7 @@ function ponderationsPanier(nom) {
 
 panelTrajectoire.innerHTML = `
   <div class="card card-lead" style="--panel-accent:var(--demembrement)">
-    <div class="card-eyebrow">Dirigeant · Détention directe ou Holding</div>
+    <div class="tab-index"><div class="tab-mark"></div><div class="tab-label">Dirigeant · Détention directe ou Holding</div></div>
     <h2>Garder l'argent en <span style="color:var(--salaire); font-weight:700">direct</span>, ou le laisser capitaliser dans une <span style="color:var(--dividende); font-weight:700">holding</span><span class="titre-question"> : qu'est-ce qui vous rapporte le plus ?</span></h2>
     <div class="sub">Logé dans une enveloppe qui diffère l'impôt plutôt que distribué chaque année, le même euro ne compose pas de la même façon sur plusieurs années. Simulation Monte-Carlo, fourchette P10-P90.</div>
     <div class="info-box">
@@ -6789,7 +6828,7 @@ const MOYENNE_NATIONALE_SFDR = 0.59;
 
 panelReporting.innerHTML = `
   <div class="card card-lead" style="--panel-accent:var(--ui-accent)">
-    <div class="card-eyebrow">Reporting</div>
+    <div class="tab-index"><div class="tab-mark"></div><div class="tab-label">Reporting</div></div>
     <h2>Reporting consolidé : une position multi-actifs <span style="color:var(--or); font-weight:700">lisible en un coup d'œil</span></h2>
     <div class="sub">Le geste cœur du reporting en family office multi-actifs : rassembler des positions venant de sources différentes (comptes-titres, SCPI, fonds euros, non coté) en une seule vue consolidée, puis en tirer une lecture écrite sans tout retaper à la main.</div>
     <div class="info-box" style="border-left-color:var(--alerte); background:color-mix(in srgb, var(--alerte) 12%, var(--surface));">
@@ -6797,7 +6836,7 @@ panelReporting.innerHTML = `
     </div>
 
     <hr class="section-sep">
-    <h3 class="sous-section">1. Position consolidée</h3>
+    <h3 class="sous-section"><span class="sous-num">1</span>Position consolidée</h3>
     <div class="caption-secondaire">Un montant par classe d'actifs, comme s'ils venaient de relevés séparés — c'est la consolidation elle-même qui est la brique de reporting.</div>
     <div class="inline-fields" id="champs-reporting-montants" style="margin-top:10px;"></div>
 
@@ -6816,13 +6855,13 @@ panelReporting.innerHTML = `
     </div>
 
     <hr class="section-sep">
-    <h3 class="sous-section">2. Part en investissement responsable</h3>
+    <h3 class="sous-section"><span class="sous-num">2</span>Part en investissement responsable</h3>
     <div class="caption-secondaire">Pour chaque poche, estime la part positionnée en fonds classés Article 8 ou 9 (SFDR) ou équivalent ISR — la définition officielle de l'investissement responsable en France, pas un score d'impact maison.</div>
     <div class="inline-fields" id="champs-reporting-sfdr" style="margin-top:10px;"></div>
     <div class="kpis" id="kpis-reporting-sfdr" style="margin-top:14px;"></div>
 
     <hr class="section-sep">
-    <h3 class="sous-section">3. Synthèse automatique</h3>
+    <h3 class="sous-section"><span class="sous-num">3</span>Synthèse automatique</h3>
     <div class="caption-secondaire">Texte généré à partir des chiffres ci-dessus (pas un appel à une IA) — un brouillon à relire et personnaliser, jamais à envoyer tel quel.</div>
     <div class="sub" id="synthese-reporting-texte" style="margin-top:10px; background:var(--surface); border:1px solid var(--border); border-left:3px solid var(--ui-accent); padding:14px 18px;"></div>
   </div>
