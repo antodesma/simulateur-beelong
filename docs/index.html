@@ -665,8 +665,17 @@
   .fan-legende-pastille { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
   .fan-legende-zone { width: 18px; height: 9px; display: inline-block; opacity: 0.3; margin-left: 4px; flex: none; }
   table.detail-table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 10px; font-variant-numeric: tabular-nums; }
-  table.detail-table th, table.detail-table td { text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--border); }
-  table.detail-table th { color: var(--ink-muted); font-weight: 600; font-size: 12.5px; font-variant-numeric: normal; }
+  table.detail-table th, table.detail-table td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  table.detail-table th { color: var(--ink-muted); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.03em; font-variant-numeric: normal; border-bottom-width: 2px; }
+  table.detail-table th:first-child, table.detail-table td:first-child { white-space: normal; }
+  /* Colonnes numériques (tout sauf la 1ère) alignées à droite : des chiffres
+     en colonne de gauche sont illisibles, un tableau financier s'aligne à
+     droite pour que les montants s'empilent proprement. */
+  table.detail-table th:not(:first-child), table.detail-table td:not(:first-child) { text-align: right; }
+  table.detail-table tbody tr:nth-child(even) { background: color-mix(in srgb, var(--surface-2) 55%, transparent); }
+  table.detail-table tbody tr:hover { background: color-mix(in srgb, var(--ui-accent) 6%, transparent); }
+  table.detail-table tfoot td { border-bottom: none; border-top: 2px solid var(--border); font-weight: 700; color: var(--ink); padding-top: 13px; }
+  table.detail-table tfoot .total-note { font-weight: 500; color: var(--ink-muted); font-size: 12px; }
   .radio-group { display: flex; gap: 10px; flex-wrap: wrap; }
   .radio-group label { display: flex; align-items: center; gap: 5px; font-size: 13px; border: 1px solid var(--border); border-radius: 10px; padding: 7px 10px; cursor: pointer; transition: border-color 0.15s ease; }
   .radio-group label:hover { border-color: var(--ui-accent); }
@@ -5083,8 +5092,11 @@ panelNote.innerHTML = `
 
 /* ============================= ONGLET 2 : TRAJECTOIRE PLURIANNUELLE ============================= */
 
-function donutChart(items) {
+function donutChart(items, center) {
   // items: [{label, value (0-1), color}]
+  // center (optionnel) : {valeur, libelle} affiché au centre de l'anneau,
+  // pour donner un repère immédiat (ex. le total consolidé) sans avoir à
+  // recouper les parts avec une légende séparée.
   const size = 220, cx = size / 2, cy = size / 2, rOuter = 100, rInner = 58;
   let angle = -Math.PI / 2;
   const slices = items.map(it => {
@@ -5102,9 +5114,14 @@ function donutChart(items) {
     angle += sweep;
     return `<path data-tip="<strong>${it.label}</strong><br>${(it.value * 100).toFixed(0)} %" d="${path}" fill="${it.color}" stroke="var(--surface)" stroke-width="2"/>`;
   }).join("");
+  const centerSvg = center ? `
+    <text x="${cx}" y="${cy - 6}" text-anchor="middle" font-family="'Cormorant Garamond', serif" font-size="19" font-weight="600" fill="var(--ink)">${center.valeur}</text>
+    <text x="${cx}" y="${cy + 15}" text-anchor="middle" font-family="'Barlow', sans-serif" font-size="11" fill="var(--ink-muted)">${center.libelle}</text>
+  ` : "";
   return `<svg viewBox="0 0 ${size} ${size}" width="220" height="220" role="img" aria-label="Composition du panier">
     ${slices}
     <circle cx="${cx}" cy="${cy}" r="${rInner}" fill="var(--surface)"/>
+    ${centerSvg}
   </svg>`;
 }
 
@@ -6938,31 +6955,53 @@ function calculerEtAfficherReporting() {
     (acc, [cle, p]) => acc + p * (rendementsReporting[cle] / 100), 0
   );
 
+  // Nom court pour la légende du donut (sans la précision entre parenthèses,
+  // déjà disponible dans le tableau) - évite le texte sur 2-3 lignes qui
+  // rendait la légende illisible à côté du graphique.
+  const nomCourt = libelle => libelle.replace(/\s*\([^)]*\)\s*$/, "");
+  // Version compacte du montant pour le centre du donut (espace très limité
+  // dans l'anneau) - le montant exact et complet reste dans le total du
+  // tableau juste à côté.
+  const fmtEURCourt = v => Math.abs(v) >= 1000
+    ? (v / 1000).toLocaleString("fr-FR", { maximumFractionDigits: 1 }) + " k€"
+    : fmtEUR(v);
+
   tableauEl.innerHTML = `
     <table class="detail-table">
       <thead><tr><th>Classe d'actifs</th><th>Montant</th><th>Poids</th><th>Rendement retenu</th></tr></thead>
       <tbody>
         ${Object.keys(CLASSES_ACTIFS).map(cle => `
           <tr>
-            <td><span class="dot" style="background:${COULEURS_CLASSES[cle]}; margin-right:8px;"></span>${CLASSES_ACTIFS[cle].libelle}</td>
+            <td><span class="dot" style="background:${COULEURS_CLASSES[cle]}; margin-right:8px; vertical-align:1px;"></span>${CLASSES_ACTIFS[cle].libelle}</td>
             <td>${fmtEUR(montantsReporting[cle])}</td>
             <td>${(ponderations[cle] * 100).toFixed(1)} %</td>
             <td>${rendementsReporting[cle].toFixed(1)} %</td>
           </tr>
         `).join("")}
       </tbody>
+      <tfoot>
+        <tr>
+          <td>Total consolidé</td>
+          <td>${fmtEUR(total)}</td>
+          <td>100 %</td>
+          <td>${(rendementPondere * 100).toFixed(2)} %<div class="total-note">moyenne pondérée</div></td>
+        </tr>
+      </tfoot>
     </table>
   `;
-  totalEl.innerHTML = `<strong>Total consolidé : ${fmtEUR(total)}</strong> · rendement moyen pondéré : <strong>${(rendementPondere * 100).toFixed(2)} %</strong>`;
+  totalEl.innerHTML = "";
 
   donutEl.innerHTML = donutChart(
     Object.keys(CLASSES_ACTIFS).filter(cle => montantsReporting[cle] > 0).map(cle => ({
       label: CLASSES_ACTIFS[cle].libelle, value: ponderations[cle], color: COULEURS_CLASSES[cle],
-    }))
+    })),
+    { valeur: fmtEURCourt(total), libelle: "consolidé" }
   );
-  legendeEl.innerHTML = Object.keys(CLASSES_ACTIFS).filter(cle => montantsReporting[cle] > 0).map(cle => `
-    <div class="legend" style="margin:2px 0;"><span><span class="dot" style="background:${COULEURS_CLASSES[cle]}"></span>${CLASSES_ACTIFS[cle].libelle} — ${Math.round(ponderations[cle] * 100)} %</span></div>
-  `).join("");
+  legendeEl.innerHTML = `<div class="legend" style="gap:10px 18px;">${
+    Object.keys(CLASSES_ACTIFS).filter(cle => montantsReporting[cle] > 0).map(cle => `
+      <span><span class="dot" style="background:${COULEURS_CLASSES[cle]}"></span>${nomCourt(CLASSES_ACTIFS[cle].libelle)} · ${Math.round(ponderations[cle] * 100)} %</span>
+    `).join("")
+  }</div>`;
 
   const partSfdrTotale = Object.keys(CLASSES_ACTIFS).reduce(
     (acc, cle) => acc + montantsReporting[cle] * (partsSfdrReporting[cle] / 100), 0
