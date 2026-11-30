@@ -3835,7 +3835,7 @@ calculerEtAfficherTab1();
 function horizontalBarChart(items) {
   // items: [{label, value, color}], toutes valeurs >= 0, ordre d'affichage = ordre d'entrée
   // Barre fine (18px) et arrondie plutôt qu'un bloc épais sur toute la ligne.
-  const rowH = 42, padTop = 10, padBottom = 10, labelW = 190, chartW = 600, barH = 18;
+  const rowH = 42, padTop = 10, padBottom = 10, labelW = 235, chartW = 645, barH = 18;
   const h = padTop + padBottom + items.length * rowH;
   const maxVal = Math.max(...items.map(i => i.value), 1);
   const plotW = chartW - labelW - 70;
