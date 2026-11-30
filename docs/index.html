@@ -6903,7 +6903,7 @@ document.getElementById("champs-reporting-montants").innerHTML = Object.entries(
 document.getElementById("champs-reporting-rendements").innerHTML = Object.entries(CLASSES_ACTIFS).map(([cle, c]) => `
   <div style="min-width:220px;">
     <label class="field-label">${c.libelle} — rendement (%)</label>
-    <input type="number" step="0.1" id="input-reporting-rendement-${cle}" value="${rendementsReporting[cle]}">
+    <input type="number" step="0.1" min="-50" max="50" id="input-reporting-rendement-${cle}" value="${rendementsReporting[cle]}">
     <div style="font-size:11px; color:var(--ink-muted); margin-top:5px; line-height:1.4;">Défaut : ${c.source}</div>
   </div>
 `).join("");
@@ -6928,7 +6928,7 @@ function calculerEtAfficherReporting() {
   });
   Object.keys(CLASSES_ACTIFS).forEach(cle => {
     const champ = document.getElementById("input-reporting-rendement-" + cle);
-    rendementsReporting[cle] = parseFloat(champ.value) || 0;
+    rendementsReporting[cle] = Math.min(50, Math.max(-50, parseFloat(champ.value) || 0));
   });
 
   const total = Object.values(montantsReporting).reduce((a, b) => a + b, 0);
@@ -7007,9 +7007,13 @@ function calculerEtAfficherReporting() {
     (acc, cle) => acc + montantsReporting[cle] * (partsSfdrReporting[cle] / 100), 0
   ) / total;
   const ecart = partSfdrTotale - MOYENNE_NATIONALE_SFDR;
+  // La position du client (ce qu'on calcule) doit porter l'emphase visuelle
+  // kpi-primary, comme partout ailleurs dans l'outil (l'écart/le résultat
+  // propre au cas traité, jamais la seule référence de marché) - la moyenne
+  // de marché reste une carte simple, pour comparaison.
   kpisSfdrEl.innerHTML = `
-    <div class="kpi"><div class="label">Part Article 8/9 (cette position)</div><div class="value">${(partSfdrTotale * 100).toFixed(0)} %</div></div>
-    <div class="kpi kpi-primary"><div class="label">Moyenne de marché (AFG, 2025)</div><div class="value">${(MOYENNE_NATIONALE_SFDR * 100).toFixed(0)} %</div><div class="note">${ecart >= 0 ? "+" : ""}${(ecart * 100).toFixed(0)} pt vs cette position</div></div>
+    <div class="kpi kpi-primary"><div class="label">Part Article 8/9 (cette position)</div><div class="value" style="color:var(--ui-accent)">${(partSfdrTotale * 100).toFixed(0)} %</div><div class="note">${ecart >= 0 ? "+" : ""}${(ecart * 100).toFixed(0)} pt vs la moyenne de marché ci-contre</div></div>
+    <div class="kpi"><div class="label">Moyenne de marché (AFG, 2025)</div><div class="value">${(MOYENNE_NATIONALE_SFDR * 100).toFixed(0)} %</div></div>
   `;
 
   const classeDominante = Object.keys(ponderations).reduce((a, b) => ponderations[a] > ponderations[b] ? a : b);
